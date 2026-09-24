@@ -13,7 +13,7 @@ FROM debian:bookworm-slim
 LABEL org.opencontainers.image.source="https://github.com/joshualawson/dx" \
       org.opencontainers.image.title="dx-base"
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      git curl ca-certificates bash openssh-client make less procps xz-utils \
+      git curl ca-certificates bash openssh-client make less procps ripgrep xz-utils \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 1000 dx && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash dx
 COPY --from=docker /usr/local/bin/docker /usr/local/bin/docker

@@ -10,7 +10,7 @@ config=$(docker image inspect --format '{{.Config.User}}|{{json .Config.Entrypoi
 if [ "$name" = base ]; then
     docker run --rm --user 1234:1234 -e HOME=/home/test --tmpfs /home/test:uid=1234,gid=1234 "$image" bash -euc '
         test -w "$HOME"; touch "$HOME/dx-smoke"
-        git --version; curl --version; docker --version; docker compose version
+        git --version; curl --version; rg --version; docker --version; docker compose version
         test -x /usr/local/bin/dx-idle
         test "$(id -u dx)" = 1000
         test "$(id -g dx)" = 1000

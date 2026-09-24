@@ -17,7 +17,30 @@ Docker Desktop, OrbStack, Colima, or Docker Engine on Linux, running on macOS, L
 
 ## Install
 
-Download the archive for your OS and architecture from [GitHub Releases](https://github.com/joshualawson/dx/releases), then put `dx` on your `PATH`.
+Install dx with one command:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/joshualawson/dx/main/install.sh | bash
+```
+
+Docker is the only runtime dependency. The installer checks that Docker is installed and running;
+when it is missing, the installer asks before installing it. Declining exits without installing dx
+and prints the manual Docker installation URL. Linux, macOS, and Windows Git Bash/MSYS are detected;
+WSL uses Docker Desktop's WSL integration and is not modified automatically.
+
+For unattended installation, make the dependency decision explicit:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/joshualawson/dx/main/install.sh \
+  | DX_INSTALL_DOCKER=yes bash
+```
+
+Set `DX_VERSION=v0.2.0` before `bash` to install a specific release, or `DX_INSTALL_DIR` to change
+the default `~/.local/bin` destination. Downloads are verified against the release's
+`checksums.txt` before installation.
+
+Alternatively, download the archive for your OS and architecture from
+[GitHub Releases](https://github.com/joshualawson/dx/releases), then put `dx` on your `PATH`.
 
 Or install with Go:
 

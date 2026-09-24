@@ -56,6 +56,16 @@ Subcommand names are special only as the first argument with no preceding dx fla
 
 - dx errors exit 125; tool exit codes pass through unchanged.
 
+## Installation (Decided)
+
+- The supported one-line installer is `curl -fsSL https://raw.githubusercontent.com/joshualawson/dx/main/install.sh | bash`.
+- Docker is the only runtime dependency; curl and Bash are bootstrap requirements for the installer.
+- Missing Docker is never installed without confirmation. Declining exits before dx is installed.
+- Non-interactive callers must set `DX_INSTALL_DOCKER=yes` to authorize Docker installation.
+- Release archives are selected by host OS and architecture and verified against `checksums.txt`.
+- The default destination is `~/.local/bin`; `DX_INSTALL_DIR` overrides it.
+- Automatic Docker installation supports Linux, macOS with Homebrew, and Windows Git Bash/MSYS with winget. WSL requires Docker Desktop integration configured outside the installer.
+
 ## Choosing an image (Decided)
 
 First match wins:
@@ -166,7 +176,7 @@ v1 images:
 
 | Image | Contents |
 | --- | --- |
-| `dx-base` | git, curl, ca-certificates, bash, openssh-client, make, Docker CLI and compose plugin, `dx` user (1000:1000), dx-idle |
+| `dx-base` | git, curl, ripgrep, ca-certificates, bash, openssh-client, make, Docker CLI and compose plugin, `dx` user (1000:1000), dx-idle |
 | `dx-go` | go, gofmt, gopls, golangci-lint, delve |
 | `dx-node` | node, npm, pnpm, TypeScript, eslint, prettier |
 | `dx-python` | python, uv, ruff |
