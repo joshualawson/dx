@@ -75,7 +75,7 @@ The first match wins: `--image`, `tools.<command>.image` in config, the built-in
 | Toolchain | Commands |
 | --- | --- |
 | Go | `go`, `gofmt`, `gopls`, `golangci-lint`, `dlv` |
-| Node | `node`, `npm`, `npx`, `pnpm`, `yarn`, `corepack`, `tsc`, `tsx`, `eslint`, `prettier` |
+| Node | `node`, `npm`, `npx`, `pnpm`, `yarn`, `corepack`, `tsc`, `tsx`, `eslint`, `prettier`, `mmdc` |
 | Python | `python`, `python3`, `pip`, `pip3`, `uv`, `uvx`, `ruff` |
 | Rust | `cargo`, `rustc`, `rustup`, `rustfmt`, `rust-analyzer`, `cargo-clippy`, `clippy-driver` |
 | Infra | `terraform`, `kubectl`, `helm`, `aws`, `gcloud`, `gsutil`, `az` |
@@ -260,7 +260,7 @@ Images are published at `ghcr.io/joshualawson/dx-<name>`.
 | --- | --- |
 | `dx-base` | git, curl, bash, OpenSSH client, make, Docker CLI and Compose, `dx` user, dx-idle |
 | `dx-go` | Go, gopls, golangci-lint, Delve |
-| `dx-node` | Node, npm, pnpm, TypeScript, ESLint, Prettier |
+| `dx-node` | Node, npm, pnpm, TypeScript, ESLint, Prettier, Mermaid CLI |
 | `dx-python` | Python, uv, Ruff |
 | `dx-rust` | Rust, Cargo, rustfmt, Clippy, rust-analyzer |
 | `dx-infra` | Terraform, kubectl, Helm, AWS CLI, Azure CLI, gcloud |

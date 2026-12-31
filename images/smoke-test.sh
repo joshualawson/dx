@@ -61,10 +61,16 @@ case "$name" in
         tsx --version
         eslint --version
         prettier --version
+        mmdc --version
         npm init -y
         npm install --save-exact is-number@7.0.0
         node -e 'if (!require("is-number")(42)) process.exit(1)'
         pnpm install --ignore-scripts
+        printf 'graph TD\n  A --> B\n' > diagram.mmd
+        mmdc -i diagram.mmd -o diagram.svg
+        grep -q '<svg' diagram.svg
+        mmdc -i diagram.mmd -o diagram.png
+        test -s diagram.png
         ;;
     python)
         python --version

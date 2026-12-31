@@ -178,7 +178,7 @@ v1 images:
 | --- | --- |
 | `dx-base` | git, curl, ripgrep, ca-certificates, bash, openssh-client, make, Docker CLI and compose plugin, `dx` user (1000:1000), dx-idle |
 | `dx-go` | go, gofmt, gopls, golangci-lint, delve |
-| `dx-node` | node, npm, pnpm, TypeScript, eslint, prettier |
+| `dx-node` | node, npm, pnpm, TypeScript, eslint, prettier, mermaid-cli (mmdc) with Chromium |
 | `dx-python` | python, uv, ruff |
 | `dx-rust` | rustup, cargo, rustfmt, clippy, rust-analyzer |
 | `dx-infra` | terraform, kubectl, helm, aws, az, gcloud |

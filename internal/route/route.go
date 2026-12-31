@@ -39,6 +39,7 @@ var Builtin = map[string]string{
 	"tsx":           "node",
 	"eslint":        "node",
 	"prettier":      "node",
+	"mmdc":          "node",
 	"python":        "python",
 	"python3":       "python",
 	"pip":           "python",

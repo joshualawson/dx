@@ -227,7 +227,7 @@ func TestBuiltin(t *testing.T) {
 		commands  string
 	}{
 		{"go", "go gofmt gopls golangci-lint dlv"},
-		{"node", "node npm npx pnpm yarn corepack tsc tsx eslint prettier"},
+		{"node", "node npm npx pnpm yarn corepack tsc tsx eslint prettier mmdc"},
 		{"python", "python python3 pip pip3 uv uvx ruff"},
 		{"rust", "cargo rustc rustup rustfmt rust-analyzer cargo-clippy clippy-driver"},
 		{"infra", "terraform kubectl helm aws gcloud gsutil az"},

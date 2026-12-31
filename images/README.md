@@ -25,12 +25,12 @@ Version arguments live in each Dockerfile. Image tags identify the primary toolc
 | --- | --- | --- |
 | base | Debian bookworm / `bookworm` | Docker 28.4.0, Go builder 1.25 |
 | go | Go 1.25.14 / `1.25` | gopls 0.20.0, golangci-lint 2.4.0, delve 1.25.0 |
-| node | Node 22.19.0 / `22` | Corepack 0.34.0, pnpm 10.17.0, TypeScript 5.9.2, tsx 4.20.5, ESLint 9.35.0, Prettier 3.6.2 |
+| node | Node 22.19.0 / `22` | Corepack 0.34.0, pnpm 10.17.0, TypeScript 5.9.2, tsx 4.20.5, ESLint 9.35.0, Prettier 3.6.2, Mermaid CLI 12.2.0 (Debian Chromium) |
 | python | Python 3.13 / `3.13` | uv 0.8.17, Ruff 0.12.12 |
 | rust | Rust stable / `stable` | rustup 1.28.2 |
 | infra | Terraform 1.13.2 / `1.13.2` | kubectl 1.34.1, Helm 3.19.0, AWS CLI 2.30.0, gcloud 539.0.0, Azure CLI 2.77.0 |
 
-When changing `GO_VERSION`, update both `GO_SHA256_AMD64` and `GO_SHA256_ARM64` using the official Go download metadata. Node downloads are checked against the release's official SHA-256 manifest. Terraform, kubectl, Helm, rustup, and golangci-lint downloads are also checksum-verified.
+When changing `GO_VERSION`, update both `GO_SHA256_AMD64` and `GO_SHA256_ARM64` using the official Go download metadata. Mermaid CLI renders through Debian's Chromium, packaged for both supported architectures, rather than a Puppeteer download; `/etc/chromium.d/dx` disables the sandbox because containers lack the required namespaces. Node downloads are checked against the release's official SHA-256 manifest. Terraform, kubectl, Helm, rustup, and golangci-lint downloads are also checksum-verified.
 
 `RUST_VERSION=stable` and `PYTHON_VERSION=3.13` intentionally retain the requested defaults; pass exact versions for a fixed toolchain release. Debian packages and upstream image tags are not digest-locked, so these recipes do not promise bit-for-bit reproducibility.
 
