@@ -39,7 +39,6 @@ var Builtin = map[string]string{
 	"tsx":           "node",
 	"eslint":        "node",
 	"prettier":      "node",
-	"mmdc":          "node",
 	"python":        "python",
 	"python3":       "python",
 	"pip":           "python",
@@ -61,16 +60,18 @@ var Builtin = map[string]string{
 	"gcloud":        "infra",
 	"gsutil":        "infra",
 	"az":            "infra",
+	"mmdc":          "mermaid",
 }
 
 func Toolchains() map[string]string {
 	return map[string]string{
-		"go":     "dx-go",
-		"node":   "dx-node",
-		"python": "dx-python",
-		"rust":   "dx-rust",
-		"infra":  "dx-infra",
-		"base":   "dx-base",
+		"go":      "dx-go",
+		"node":    "dx-node",
+		"python":  "dx-python",
+		"rust":    "dx-rust",
+		"infra":   "dx-infra",
+		"mermaid": "dx-mermaid",
+		"base":    "dx-base",
 	}
 }
 

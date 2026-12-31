@@ -1,9 +1,9 @@
 #!/bin/sh
 set -eu
 
-name=${1:?usage: images/smoke-test.sh base|go|node|python|rust|infra}
+name=${1:?usage: images/smoke-test.sh base|go|node|python|rust|infra|mermaid}
 image="dx-local/dx-${name}:dev"
-case "$name" in base|go|node|python|rust|infra) ;; *) exit 2 ;; esac
+case "$name" in base|go|node|python|rust|infra|mermaid) ;; *) exit 2 ;; esac
 
 config=$(docker image inspect --format '{{.Config.User}}|{{json .Config.Entrypoint}}|{{json .Config.Cmd}}' "$image")
 [ "$config" = '|null|["bash"]' ]
@@ -14,6 +14,20 @@ if [ "$name" = base ]; then
         test -x /usr/local/bin/dx-idle
         test "$(id -u dx)" = 1000
         test "$(id -g dx)" = 1000
+    '
+    exit 0
+fi
+if [ "$name" = mermaid ]; then
+    # Chromium must start even when HOME is not writable.
+    docker run --rm --user 1234:1234 -e HOME=/home/test --tmpfs /home/test:mode=755 "$image" bash -euc '
+        test ! -w "$HOME"
+        cd "$(mktemp -d)"
+        mmdc --version
+        printf "graph TD\n  A --> B\n" > diagram.mmd
+        mmdc -i diagram.mmd -o diagram.svg
+        grep -q "<svg" diagram.svg
+        mmdc -i diagram.mmd -o diagram.png
+        test -s diagram.png
     '
     exit 0
 fi
@@ -61,16 +75,10 @@ case "$name" in
         tsx --version
         eslint --version
         prettier --version
-        mmdc --version
         npm init -y
         npm install --save-exact is-number@7.0.0
         node -e 'if (!require("is-number")(42)) process.exit(1)'
         pnpm install --ignore-scripts
-        printf 'graph TD\n  A --> B\n' > diagram.mmd
-        mmdc -i diagram.mmd -o diagram.svg
-        grep -q '<svg' diagram.svg
-        mmdc -i diagram.mmd -o diagram.png
-        test -s diagram.png
         ;;
     python)
         python --version

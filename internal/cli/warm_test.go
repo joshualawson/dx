@@ -27,6 +27,7 @@ func TestUseWarm(t *testing.T) {
 		{name: "python default", chain: "python", want: true},
 		{name: "rust default", chain: "rust", want: true},
 		{name: "infra default", chain: "infra"},
+		{name: "mermaid default", chain: "mermaid"},
 		{name: "base default", chain: "base"},
 		{name: "unknown default"},
 		{name: "ports", chain: "go", ports: true, commandWarm: &yes},

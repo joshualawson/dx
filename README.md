@@ -75,10 +75,11 @@ The first match wins: `--image`, `tools.<command>.image` in config, the built-in
 | Toolchain | Commands |
 | --- | --- |
 | Go | `go`, `gofmt`, `gopls`, `golangci-lint`, `dlv` |
-| Node | `node`, `npm`, `npx`, `pnpm`, `yarn`, `corepack`, `tsc`, `tsx`, `eslint`, `prettier`, `mmdc` |
+| Node | `node`, `npm`, `npx`, `pnpm`, `yarn`, `corepack`, `tsc`, `tsx`, `eslint`, `prettier` |
 | Python | `python`, `python3`, `pip`, `pip3`, `uv`, `uvx`, `ruff` |
 | Rust | `cargo`, `rustc`, `rustup`, `rustfmt`, `rust-analyzer`, `cargo-clippy`, `clippy-driver` |
 | Infra | `terraform`, `kubectl`, `helm`, `aws`, `gcloud`, `gsutil`, `az` |
+| Mermaid | `mmdc` |
 
 For commands not in that table, project markers select an image: `go.mod`, `package.json`, `Cargo.toml`, or `pyproject.toml`. Otherwise dx uses `dx-base`.
 
@@ -88,7 +89,7 @@ The dx CLI searches upward for `.git`, `go.mod`, `package.json`, `Cargo.toml`, o
 
 ### Warm containers
 
-The dx images for Go, Node, Python, and Rust reuse one container per project until `idle_timeout` expires (30 minutes by default). Infra and custom images run fresh containers. `--port` and `--cold` force a fresh container. `tools.<name>.warm` overrides the default.
+The dx images for Go, Node, Python, and Rust reuse one container per project until `idle_timeout` expires (30 minutes by default). Infra, Mermaid and custom images run fresh containers. `--port` and `--cold` force a fresh container. `tools.<name>.warm` overrides the default.
 
 ```sh
 dx ps
@@ -260,10 +261,11 @@ Images are published at `ghcr.io/joshualawson/dx-<name>`.
 | --- | --- |
 | `dx-base` | git, curl, bash, OpenSSH client, make, Docker CLI and Compose, `dx` user, dx-idle |
 | `dx-go` | Go, gopls, golangci-lint, Delve |
-| `dx-node` | Node, npm, pnpm, TypeScript, ESLint, Prettier, Mermaid CLI |
+| `dx-node` | Node, npm, pnpm, TypeScript, ESLint, Prettier |
 | `dx-python` | Python, uv, Ruff |
 | `dx-rust` | Rust, Cargo, rustfmt, Clippy, rust-analyzer |
 | `dx-infra` | Terraform, kubectl, Helm, AWS CLI, Azure CLI, gcloud |
+| `dx-mermaid` | Mermaid CLI, Chromium |
 
 Pin an image tag with `tools.<name>.version`; `tools.go.version: "1.25"` selects the Go 1.25 image. Point `tools.<name>.image` at any local or custom image.
 

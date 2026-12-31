@@ -227,10 +227,11 @@ func TestBuiltin(t *testing.T) {
 		commands  string
 	}{
 		{"go", "go gofmt gopls golangci-lint dlv"},
-		{"node", "node npm npx pnpm yarn corepack tsc tsx eslint prettier mmdc"},
+		{"node", "node npm npx pnpm yarn corepack tsc tsx eslint prettier"},
 		{"python", "python python3 pip pip3 uv uvx ruff"},
 		{"rust", "cargo rustc rustup rustfmt rust-analyzer cargo-clippy clippy-driver"},
 		{"infra", "terraform kubectl helm aws gcloud gsutil az"},
+		{"mermaid", "mmdc"},
 	}
 	wantBuiltin := make(map[string]string)
 	for _, group := range groups {
@@ -252,7 +253,7 @@ func TestBuiltin(t *testing.T) {
 func TestToolchains(t *testing.T) {
 	want := map[string]string{
 		"go": "dx-go", "node": "dx-node", "python": "dx-python",
-		"rust": "dx-rust", "infra": "dx-infra", "base": "dx-base",
+		"rust": "dx-rust", "infra": "dx-infra", "mermaid": "dx-mermaid", "base": "dx-base",
 	}
 	for _, tt := range []struct {
 		name   string

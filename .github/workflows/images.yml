@@ -76,6 +76,8 @@ jobs:
             version: stable
           - image: infra
             version: '1.13.2'
+          - image: mermaid
+            version: '12.2.0'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8

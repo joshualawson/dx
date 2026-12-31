@@ -154,7 +154,7 @@ A `.dx.yaml` from a repo you didn't write could mount secrets, forward credentia
 - **Cold:** fresh `docker run --rm` per call.
 - **Commands:** `dx ps` lists warm containers; `dx stop [--all]` stops them.
 
-- **Defaults:** warm for Go, Node, Python and Rust; cold for infra, base and custom images. `tools.<name>.warm` overrides by command, then toolchain. `--cold` and `--port` force a fresh container.
+- **Defaults:** warm for Go, Node, Python and Rust; cold for infra, mermaid, base and custom images. `tools.<name>.warm` overrides by command, then toolchain. `--cold` and `--port` force a fresh container.
 
 ### Behaviour (Decided)
 
@@ -178,10 +178,11 @@ v1 images:
 | --- | --- |
 | `dx-base` | git, curl, ripgrep, ca-certificates, bash, openssh-client, make, Docker CLI and compose plugin, `dx` user (1000:1000), dx-idle |
 | `dx-go` | go, gofmt, gopls, golangci-lint, delve |
-| `dx-node` | node, npm, pnpm, TypeScript, eslint, prettier, mermaid-cli (mmdc) with Chromium |
+| `dx-node` | node, npm, pnpm, TypeScript, eslint, prettier |
 | `dx-python` | python, uv, ruff |
 | `dx-rust` | rustup, cargo, rustfmt, clippy, rust-analyzer |
 | `dx-infra` | terraform, kubectl, helm, aws, az, gcloud |
+| `dx-mermaid` | mermaid-cli (mmdc) with Chromium; separate from `dx-node` for its size and disabled browser sandbox; no cache volume |
 
 - Toolchain images build on `dx-base` so shared layers are stored once.
 - Built for linux/amd64 and linux/arm64 by GitHub Actions and pushed to `ghcr.io/joshualawson/dx-*`.
