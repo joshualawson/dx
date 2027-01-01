@@ -162,7 +162,7 @@ A `.dx.yaml` from a repo you didn't write could mount secrets, forward credentia
 - **File ownership:** Linux commands run as the host uid:gid.
 - **State:** `$XDG_STATE_HOME/dx` (default `~/.local/state/dx`), or `%LOCALAPPDATA%\dx` on Windows; holds `trust.json`, `network.json`, and `identity/passwd` and `identity/group`. Shims are in `$XDG_DATA_HOME/dx/bin` (default `~/.local/share/dx/bin`), or `%LOCALAPPDATA%\dx\bin` on Windows.
 - **Home:** named volume `dx-home` is mounted at the host home path inside the container; credential mounts sit within it.
-- On Linux, newly created home volumes are chowned to the host user and credential parent folders (`.config`, `.docker`, `.cargo`) are pre-created.
+- On Linux, dx prepares new and existing home volumes before use. It creates missing credential parents (`.config`, `.docker`, `.cargo`) and gives the host user ownership of root-owned parents and the volume root, never their contents. Successful setup is cached by volume creation time and host uid:gid.
 - **Linux identity:** minimal read-only `/etc/passwd` and `/etc/group` contain root, nobody, the user, and the Docker group when needed, so ssh and git support unknown image uids.
 - **Caches:** `dx-cache-<toolchain>` volumes at `/cache/<toolchain>` mount only when the image's final path component starts `dx-`; custom images would create them without dx image permissions.
 - **Go target:** `GOOS` and `GOARCH` default to the host only for `go build`; `go test`, `go run` and other Go commands run for Linux. Host environment and config override them.

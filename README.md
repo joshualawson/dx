@@ -138,7 +138,7 @@ Language servers such as `gopls` and `rust-analyzer` work through shims on macOS
 
 ### Files and ownership
 
-On Linux, commands run as your uid and gid. A named `dx-home` volume is mounted at your home path in the container; selected credential files and folders are mounted within it.
+On Linux, commands run as your uid and gid. A named `dx-home` volume is mounted at your home path in the container; selected credential files and folders are mounted within it. On Linux, dx repairs root ownership of the volume root and the `.config`, `.docker`, and `.cargo` directories without changing the files inside them.
 
 ### Go builds
 

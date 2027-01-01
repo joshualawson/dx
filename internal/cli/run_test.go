@@ -246,18 +246,64 @@ func TestNetworkAndTTY(t *testing.T) {
 	}
 }
 
+func homeSetupCalls(image string, exists bool) [][]string {
+	inspect := []string{"volume", "inspect", "--format", "{{.CreatedAt}}", "dx-home"}
+	calls := [][]string{inspect}
+	if !exists {
+		calls = append(calls, []string{"volume", "create", "--label", "dx=1", "dx-home"}, inspect)
+	}
+	return append(calls, []string{"run", "--rm", "--network", "none", "--user", "0:0", "--entrypoint", "/bin/sh",
+		"--mount", "type=volume,src=dx-home,dst=/h,volume-nocopy", image,
+		"-ec", prepareHomeScript, "dx-home", "1000:1001", "/h", "/h/.cargo", "/h/.config", "/h/.docker"})
+}
+
+func TestPrepareHomeCache(t *testing.T) {
+	t.Parallel()
+	for _, tt := range []struct {
+		name     string
+		change   func(*Env, *fakeDocker)
+		firstErr error
+		repair   bool
+	}{
+		{name: "unchanged"},
+		{name: "recreated volume", change: func(_ *Env, f *fakeDocker) { f.volumeCreated = "2026-11-01T00:00:00Z" }, repair: true},
+		{name: "changed user", change: func(e *Env, _ *fakeDocker) { e.UID++ }, repair: true},
+		{name: "changed group", change: func(e *Env, _ *fakeDocker) { e.GID++ }, repair: true},
+		{name: "failed repair", firstErr: errors.New("chown failed"), repair: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			e, f, _, _ := testEnv(t)
+			f.outputErr = tt.firstErr
+			if err := prepareHome(t.Context(), e, "dx-go"); !errors.Is(err, f.outputErr) {
+				t.Fatalf("first prepare = %v, want %v", err, f.outputErr)
+			}
+			f.calls, f.outputErr = nil, nil
+			if tt.change != nil {
+				tt.change(&e, f)
+			}
+			if err := prepareHome(t.Context(), e, "dx-node"); err != nil {
+				t.Fatal(err)
+			}
+			if got := len(f.calls) == 2 && f.calls[1][0] == "run"; got != tt.repair {
+				t.Fatalf("calls = %v, want repair = %t", f.calls, tt.repair)
+			}
+		})
+	}
+}
+
 func TestColdStartup(t *testing.T) {
 	tests := []struct {
 		name, goos     string
 		exists, noHome bool
-		calls          int
 		outputErr      error
 	}{
-		{name: "linux new", goos: "linux", calls: 3},
-		{name: "linux existing", goos: "linux", exists: true, calls: 1},
+		{name: "linux new", goos: "linux"},
+		{name: "linux existing", goos: "linux", exists: true},
+		{name: "repair failure", goos: "linux", exists: true, outputErr: errors.New("docker run: denied")},
 		{name: "linux no home", goos: "linux", noHome: true},
 		{name: "darwin", goos: "darwin"}, {name: "windows", goos: "windows"},
-		{name: "create failure", goos: "linux", calls: 2, outputErr: errors.New("docker volume create: denied")},
+		{name: "create failure", goos: "linux", outputErr: errors.New("docker volume create: denied")},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -280,18 +326,15 @@ func TestColdStartup(t *testing.T) {
 					t.Fatalf("run args = %v, env = %v", f.args, f.env)
 				}
 			}
-			if len(f.calls) != tt.calls {
-				t.Fatalf("calls = %v, want %d", f.calls, tt.calls)
+			var want [][]string
+			if tt.goos == "linux" && !tt.noHome {
+				want = homeSetupCalls(spec.Image, tt.exists)
+				if tt.outputErr != nil && !tt.exists {
+					want = want[:2]
+				}
 			}
-			if tt.calls == 3 {
-				want := [][]string{
-					{"volume", "inspect", "dx-home"},
-					{"volume", "create", "--label", "dx=1", "dx-home"},
-					{"run", "--rm", "--user", "0:0", "--mount", "type=volume,src=dx-home,dst=/h", "golang:1.25", "/bin/sh", "-c", `owner=$1; shift; mkdir -p "$@" && chown "$owner" "$@"`, "dx-home", "1000:1001", "/h", "/h/.cargo", "/h/.config", "/h/.docker"},
-				}
-				if !reflect.DeepEqual(f.calls, want) {
-					t.Fatalf("calls = %v", f.calls)
-				}
+			if !reflect.DeepEqual(f.calls, want) {
+				t.Fatalf("calls = %v, want %v", f.calls, want)
 			}
 		})
 	}

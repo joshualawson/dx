@@ -216,20 +216,51 @@ func writeChanged(e Env, filename, content string) error {
 	return nil
 }
 
+const prepareHomeScript = `
+owner=$1
+shift
+for dir do
+    if [ -L "$dir" ]; then
+        echo "refusing to prepare symlink $dir" >&2
+        exit 1
+    fi
+    mkdir -p "$dir"
+    uid=$(stat -c %u "$dir")
+    if [ "$uid" = 0 ]; then
+        chown -h "$owner" "$dir"
+    fi
+done`
+
 func prepareHome(ctx context.Context, e Env, image string) error {
-	if e.GOOS == "linux" && e.Home != "" {
-		if _, err := e.Docker.Output(ctx, "volume", "inspect", "dx-home"); err != nil {
-			if _, err := e.Docker.Output(ctx, "volume", "create", "--label", "dx=1", "dx-home"); err != nil {
-				return err
-			}
-			// Pre-create credential parents before Docker can create them as root-owned bind targets.
-			args := []string{"run", "--rm", "--user", "0:0", "--mount", "type=volume,src=dx-home,dst=/h", image,
-				"/bin/sh", "-c", `owner=$1; shift; mkdir -p "$@" && chown "$owner" "$@"`, "dx-home", fmt.Sprintf("%d:%d", e.UID, e.GID), "/h"}
-			args = append(args, credentialParents(hostenv.Credentials)...)
-			if _, err := e.Docker.Output(ctx, args...); err != nil {
-				return err
-			}
+	if e.GOOS != "linux" || e.Home == "" {
+		return nil
+	}
+	inspect := []string{"volume", "inspect", "--format", "{{.CreatedAt}}", "dx-home"}
+	created, err := e.Docker.Output(ctx, inspect...)
+	existing := err == nil
+	if !existing {
+		if _, err := e.Docker.Output(ctx, "volume", "create", "--label", "dx=1", "dx-home"); err != nil {
+			return err
+		}
+		created, err = e.Docker.Output(ctx, inspect...)
+		if err != nil {
+			return err
 		}
 	}
-	return nil
+	owner := fmt.Sprintf("%d:%d", e.UID, e.GID)
+	marker := hostJoin(e.GOOS, e.StateDir, "identity", "home-owner")
+	stamp := created + " " + owner
+	// Avoid starting a helper on every warm exec.
+	if previous, err := e.ReadFile(marker); existing && err == nil && string(previous) == stamp {
+		return nil
+	}
+
+	args := []string{"run", "--rm", "--network", "none", "--user", "0:0", "--entrypoint", "/bin/sh",
+		"--mount", "type=volume,src=dx-home,dst=/h,volume-nocopy", image,
+		"-ec", prepareHomeScript, "dx-home", owner, "/h"}
+	args = append(args, credentialParents(hostenv.Credentials)...)
+	if _, err := e.Docker.Output(ctx, args...); err != nil {
+		return fmt.Errorf("prepare dx-home: %w", err)
+	}
+	return writeChanged(e, marker, stamp)
 }

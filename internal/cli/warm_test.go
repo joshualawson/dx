@@ -88,22 +88,12 @@ func TestWarmCall(t *testing.T) {
 				if !reflect.DeepEqual(f.execSpec, command) || f.idleTimeout != 7*time.Minute {
 					t.Fatalf("exec=%#v timeout=%s", f.execSpec, f.idleTimeout)
 				}
-				calls := 0
+				var want [][]string
 				if goos == "linux" {
-					calls = 3
+					want = homeSetupCalls(image.Image, false)
 				}
-				if f.callsAtWarm != calls {
-					t.Fatalf("home preparation calls before warm = %d, want %d", f.callsAtWarm, calls)
-				}
-				if goos == "linux" {
-					want := [][]string{
-						{"volume", "inspect", "dx-home"},
-						{"volume", "create", "--label", "dx=1", "dx-home"},
-						{"run", "--rm", "--user", "0:0", "--mount", "type=volume,src=dx-home,dst=/h", image.Image, "/bin/sh", "-c", `owner=$1; shift; mkdir -p "$@" && chown "$owner" "$@"`, "dx-home", "1000:1001", "/h", "/h/.cargo", "/h/.config", "/h/.docker"},
-					}
-					if !reflect.DeepEqual(f.calls, want) {
-						t.Fatalf("home calls = %v", f.calls)
-					}
+				if f.callsAtWarm != len(want) || !reflect.DeepEqual(f.calls, want) {
+					t.Fatalf("home calls = %v, want %v before warm", f.calls, want)
 				}
 			})
 		}

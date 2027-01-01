@@ -26,6 +26,7 @@ type fakeDocker struct {
 	code                                                 int
 	runErr, outputErr, networkErr, socketErr, contextErr error
 	volumeExists, network                                bool
+	volumeCreated                                        string
 	networkCalls, socketCalls                            int
 	cachePath                                            string
 	group                                                string
@@ -64,8 +65,14 @@ func (f *fakeDocker) StopWarm(_ context.Context, names ...string) error {
 }
 func (f *fakeDocker) Output(_ context.Context, args ...string) (string, error) {
 	f.calls = append(f.calls, args)
-	if reflect.DeepEqual(args, []string{"volume", "inspect", "dx-home"}) && !f.volumeExists {
-		return "", errors.New("volume does not exist")
+	if reflect.DeepEqual(args, []string{"volume", "inspect", "--format", "{{.CreatedAt}}", "dx-home"}) {
+		if !f.volumeExists {
+			return "", errors.New("volume does not exist")
+		}
+		return f.volumeCreated, nil
+	}
+	if args[0] == "volume" && args[1] == "create" && f.outputErr == nil {
+		f.volumeExists = true
 	}
 	return "", f.outputErr
 }
@@ -91,7 +98,7 @@ func testEnv(t *testing.T) (Env, *fakeDocker, *bytes.Buffer, *bytes.Buffer) {
 		t.Fatal(err)
 	}
 	stdout, stderr := new(bytes.Buffer), new(bytes.Buffer)
-	f := &fakeDocker{volumeExists: true, network: true}
+	f := &fakeDocker{volumeExists: true, volumeCreated: "2026-10-28T21:52:04Z", network: true}
 	state := filepath.Join(base, "state")
 	vars := map[string]string{"XDG_STATE_HOME": state, "XDG_CONFIG_HOME": filepath.Join(base, "config")}
 	e := Env{
