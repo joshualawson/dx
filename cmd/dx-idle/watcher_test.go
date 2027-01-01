@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
@@ -283,35 +284,38 @@ func TestRunScanErrorRecovery(t *testing.T) {
 }
 
 func TestRunLogsDistinctErrorsOnce(t *testing.T) {
-	root := t.TempDir()
-	var output bytes.Buffer
-	w := Watcher{ProcRoot: root, Self: 1, Timeout: time.Second, Interval: time.Millisecond, Stderr: &output}
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-	defer cancel()
-	calls := 0
-	w.Now = func() time.Time {
-		calls++
-		stat := "2 malformed"
-		if calls%2 == 0 {
-			stat = "2 (server)"
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		root := t.TempDir()
+		var output bytes.Buffer
+		w := Watcher{ProcRoot: root, Self: 1, Timeout: time.Second, Interval: time.Millisecond, Stderr: &output}
+		ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+		t.Cleanup(cancel)
+		calls := 0
+		w.Now = func() time.Time {
+			calls++
+			stat := "2 malformed"
+			if calls%2 == 0 {
+				stat = "2 (server)"
+			}
+			putStat(t, root, "2", stat)
+			if calls == 6 {
+				cancel()
+			}
+			return time.Unix(int64(calls), 0)
 		}
-		putStat(t, root, "2", stat)
-		if calls == 6 {
-			cancel()
+		if err := w.Run(ctx); !errors.Is(err, context.Canceled) {
+			t.Fatalf("Run() = %v, want context.Canceled", err)
 		}
-		return time.Unix(int64(calls), 0)
-	}
-	if err := w.Run(ctx); !errors.Is(err, context.Canceled) {
-		t.Fatalf("Run() = %v, want context.Canceled", err)
-	}
-	for _, message := range []string{"missing process name", "invalid process state"} {
-		if strings.Count(output.String(), message) != 1 {
-			t.Fatalf("expected %q exactly once, got %q", message, output.String())
+		for _, message := range []string{"missing process name", "invalid process state"} {
+			if strings.Count(output.String(), message) != 1 {
+				t.Fatalf("expected %q exactly once, got %q", message, output.String())
+			}
 		}
-	}
-	if strings.Count(output.String(), "\n") != 2 {
-		t.Fatalf("expected two diagnostics, got %q", output.String())
-	}
+		if strings.Count(output.String(), "\n") != 2 {
+			t.Fatalf("expected two diagnostics, got %q", output.String())
+		}
+	})
 }
 
 func TestRunDefaultClock(t *testing.T) {
